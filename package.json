@@ -13,6 +13,7 @@
     "index.ts",
     "plugin",
     "lib/session-search-core.mjs",
+    "lib/skill-adapt.mjs",
     "skill"
   ],
   "keywords": [

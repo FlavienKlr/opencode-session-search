@@ -61,6 +61,14 @@ plugin injects the skill at startup (skipped if you already have a
 `session-recall` skill on disk, and best-effort if the runtime lacks the skill
 API). Verified end-to-end on OpenCode v2.4.4.
 
+One startup adaptation: if the [pstack](https://github.com/michael-denyer/pstack-claude)
+plugin is detected on your machine (its package cache exists), the injected
+skill's boundary section points current-thread catch-up at pstack's `recall`
+and decision-recording at its `show-me-your-work`. Detection is
+filesystem-based and best-effort: pstack absent, or the skill text has drifted,
+and you get the generic shipped skill unchanged. Your own on-disk `session-recall`
+skill is never modified; only the injected copy is adapted.
+
 The index lives at `$XDG_DATA_HOME/opencode/session-search/index.db`
 (defaulting to `~/.local/share/opencode/session-search/index.db`). It
 rebuilds automatically when the source database advances; force a
@@ -164,9 +172,14 @@ Known, accepted, and deliberately not engineered around:
 package.json                   plugin package manifest (main → index.ts)
 index.ts                       package entry (re-exports the plugin)
 lib/session-search-core.mjs    index rebuild + search (FTS5, windowing, orphan-message fallback); standalone CLI
+lib/skill-adapt.mjs            startup adaptation of the injected skill (pstack detection)
 lib/session-search-eval.mjs    tier-2 retrieval eval + regression gate (+ make-golden)
 lib/eval-compaction.mjs        tier-1 compaction A/B harness (arms, fixtures, cost metrics)
 lib/RESULTS.md                 all eval results, fixture history, caveats
 plugin/session-search.ts       session_search tool + compaction hook + skill injection + kill switch
 skill/SKILL.md                 session-recall skill (injected by the plugin at startup)
 ```
+
+## License
+
+MIT

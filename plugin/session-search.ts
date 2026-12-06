@@ -100,9 +100,12 @@ const plugin: Plugin = {
             const lines = res.hits.map((h, i) => {
               return `[${i + 1}] ${h.date} (${h.role}) ${h.sessionId} @ ${h.directory || "?"}\n    ${h.snippet}`
             })
+            const head =
+              `scope=${res.scope} dir=${res.dir} — ${res.hits.length} hit(s):` +
+              (res.stale ? "\n\nWARNING: the index may be stale (rebuild skipped due to a lock)." : "")
             return {
               content:
-                `scope=${res.scope} dir=${res.dir} — ${res.hits.length} hit(s):\n\n` + lines.join("\n\n") +
+                `${head}\n\n` + lines.join("\n\n") +
                 "\n\nUse the session ID with OpenCode session tools to read the full conversation.",
             }
           } catch (e) {

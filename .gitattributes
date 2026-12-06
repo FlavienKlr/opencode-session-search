@@ -1,0 +1,4 @@
+# LF in the index and in working-tree checkouts on every platform.
+# The plugin's skill adaptation expects LF; consumers with core.autocrlf=true
+# would otherwise check out CRLF.
+* text=auto eol=lf
