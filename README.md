@@ -38,9 +38,9 @@ caveats: [`lib/RESULTS.md`](lib/RESULTS.md).
 - Retrieval quality on a golden set of real historical sessions:
   **recall@1 0.85, recall@5 0.92, MRR 0.88** (regression gate at 0.80).
 - Compaction A/B (verbatim-fidelity fixture, 2 compaction rounds):
-  **control 3/24, treatment 24/24**.
+  **control 0/24, treatment 24/24** (per-question scoring).
 - The directed recovery path (RECOVERY pointer → `session_search`) was used in
-  **5/5** treatment runs across four fixture generations.
+  **5/5** treatment runs across five fixture generations.
 
 Caveats (n=1 per cell, single local model) and the full fixture-evolution
 history — including four earlier fixtures where stock summaries proved *too*
@@ -61,8 +61,8 @@ plugin injects the skill at startup (skipped if you already have a
 `session-recall` skill on disk, and best-effort if the runtime lacks the skill
 API). Verified end-to-end on OpenCode v2.4.4.
 
-The index lives at `~/.local/share/opencode/session-search/index.db` (XDG data
-dir). It rebuilds automatically when the source database advances; force a
+The index lives at `~/.local/share/opencode/session-search/index.db`. It
+rebuilds automatically when the source database advances; force a
 rebuild with:
 
 ```sh
@@ -100,13 +100,17 @@ use the session_search tool to search for any term you know appears in an old se
   `~/.local/share/opencode/session-search/no-compact-hook` (any content). The
   hook checks it on every compaction — no restart needed. The search tool is
   unaffected.
-- Everything: remove the plugin file.
+- Everything: `opencode plugin remove session-search`, or delete the package
+  directory from your plugins folder.
 
 ## CLI lever
 
+`<plugin-dir>` is your OpenCode config directory (flat layout) or
+`.opencode/plugins/session-search` (package install).
+
 ```sh
-node <config>/lib/session-search-core.mjs search "<query>" [--all] [--limit N] [--dir PATH]
-node <config>/lib/session-search-core.mjs rebuild [--force]
+node <plugin-dir>/lib/session-search-core.mjs search "<query>" [--all] [--limit N] [--dir PATH]
+node <plugin-dir>/lib/session-search-core.mjs rebuild [--force]
 ```
 
 `search` accepts any `--dir`, so it can scope to a directory the tool would
@@ -136,6 +140,22 @@ index, the hook text, or the skill.
   tooling; it is a retrieval engine underneath them.
 - **Hits are pointers, not truth.** The skill instructs the agent to read the
   cited session before repeating a decision.
+
+## Limitations
+
+Known, accepted, and deliberately not engineered around:
+
+- **Self-matching**: the live session can match its own query terms, because
+  the index includes the conversation you are in.
+- **Home-directory scope matches everything**: scoping to your home directory
+  pulls in unrelated sessions by construction.
+- **Full rebuild, not incremental**: the index rebuilds entirely when the
+  source advances. Cheap at current sizes; revisit if it isn't.
+- **The index is a plaintext copy of your session content**, including tool
+  inputs, so anything you pasted into a session lives in `index.db` too.
+  Treat it with the same care as `opencode.db`.
+- **The compaction A/B bundles two interventions** (hook prompt changes +
+  recovery pointer); see the caveats in [`lib/RESULTS.md`](lib/RESULTS.md).
 
 ## Layout
 

@@ -22,9 +22,9 @@ layer — it finds where the truth lives, it is not the truth itself.
   project scope returns nothing and the work may live in another project, or
   when the user explicitly asks for a cross-project search. State in your reply
   which scope you used.
-- Scratchpad and temp sessions are excluded from every search path. If they are
-  genuinely needed, read them through the CLI lever below with an explicit
-  `--dir`.
+- Scratchpad and temp sessions are excluded from every search path, including
+  the CLI lever below. If you genuinely need one, read its transcript directly
+  through `opencode api get /api/session/<sessionID>/message`.
 
 ## Verify hits before acting on them
 

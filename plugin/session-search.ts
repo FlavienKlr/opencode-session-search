@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { search, rebuild } from "../lib/session-search-core.mjs"
+import { search } from "../lib/session-search-core.mjs"
 
 // Compaction kill switch: create this file to disable the memory-preservation
 // hook without restarting the server (the A/B harness toggles it per run).
@@ -34,10 +34,11 @@ const plugin: Plugin = {
             "chosen option with its rationale, rejected alternative, and constraint " +
             "stated in this conversation, and carry each forward near-verbatim with " +
             "its reason. These must survive compression. (2) End the summary with a " +
-            `"RECOVERY section: "The verbatim transcript of this session (id: ${event.sessionID}) ` +
-            "remains in OpenCode's session store and is full-text searchable with the " +
-            "session_search tool. Before acting on any load-bearing detail, verify it " +
-            "against the transcript; do not re-derive decisions from the summary alone. \"",
+            "RECOVERY section reading: \"The verbatim transcript of this session " +
+            `(id: ${event.sessionID}) remains in OpenCode's session store and is ` +
+            "full-text searchable with the session_search tool. Before acting on any " +
+            "load-bearing detail, verify it against the transcript; do not re-derive " +
+            "decisions from the summary alone.\"",
         })
       })
       console.log("[session-search] compaction memory-preservation hook registered")
