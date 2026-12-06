@@ -1,6 +1,6 @@
 ---
 name: session-recall
-description: Search past OpenCode session history — what was said, decided, or tried in earlier sessions. Use when the user asks about prior work ("what did we decide about X", "have we done this before", "why did we pick Y"), or when investigating a problem that may have come up before. Not for catching up on the current work thread — that is pstack's `recall`.
+description: Search past OpenCode session history — what was said, decided, or tried in earlier sessions. Use when the user asks about prior work ("what did we decide about X", "have we done this before", "why did we pick Y"), or when investigating a problem that may have come up before. Not for catching up on the current, uncompacted work thread — that is already in context or in the working tree.
 ---
 
 # Session Recall
@@ -55,8 +55,8 @@ Do not answer from the summary alone when the answer changes what you build.
 
 ## Boundaries
 
-- Catching up on the current work thread → pstack's `recall`, not this skill.
-- Recording decisions as you make them → pstack's `show-me-your-work`.
+- Catching up on the current work thread → read your context, git state, and
+  working files; search only if the session was compacted (see above).
 - This skill only reads. The session database is never written; the search
   index is a derived, rebuildable artifact.
 

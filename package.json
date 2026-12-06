@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Searchable session memory for OpenCode: FTS5 sidecar index over the lossless session log, plus a compaction recovery hook",
   "type": "module",
+  "license": "MIT",
   "main": "index.ts",
   "exports": {
     ".": "./index.ts",
