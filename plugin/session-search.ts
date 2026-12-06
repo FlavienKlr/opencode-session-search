@@ -7,7 +7,10 @@ import { search } from "../lib/session-search-core.mjs"
 
 // Compaction kill switch: create this file to disable the memory-preservation
 // hook without restarting the server (the A/B harness toggles it per run).
-const HOOK_KILL_SWITCH = join(homedir(), ".local", "share", "opencode", "session-search", "no-compact-hook")
+const HOOK_KILL_SWITCH = join(
+  process.env.XDG_DATA_HOME || join(homedir(), ".local", "share"),
+  "opencode", "session-search", "no-compact-hook",
+)
 
 // opencode 2.x plugin: exposes `session_search`, a full-text search over all
 // past OpenCode sessions. The index is a sidecar FTS5 database over the

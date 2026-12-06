@@ -61,7 +61,8 @@ plugin injects the skill at startup (skipped if you already have a
 `session-recall` skill on disk, and best-effort if the runtime lacks the skill
 API). Verified end-to-end on OpenCode v2.4.4.
 
-The index lives at `~/.local/share/opencode/session-search/index.db`. It
+The index lives at `$XDG_DATA_HOME/opencode/session-search/index.db`
+(defaulting to `~/.local/share/opencode/session-search/index.db`). It
 rebuilds automatically when the source database advances; force a
 rebuild with:
 

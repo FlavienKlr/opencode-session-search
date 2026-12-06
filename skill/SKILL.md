@@ -62,9 +62,13 @@ Do not answer from the summary alone when the answer changes what you build.
 
 ## Lever (debugging and edge cases)
 
+`<plugin-dir>` is your OpenCode config directory (flat layout:
+`~/.config/opencode`) or `.opencode/plugins/session-search` (package
+install).
+
 ```sh
-node ~/.config/opencode/lib/session-search-core.mjs search "<query>" [--all] [--limit N] [--dir PATH]
-node ~/.config/opencode/lib/session-search-core.mjs rebuild --force
+node <plugin-dir>/lib/session-search-core.mjs search "<query>" [--all] [--limit N] [--dir PATH]
+node <plugin-dir>/lib/session-search-core.mjs rebuild --force
 ```
 
 The CLI takes any `--dir`, so it can scope to a directory the tool would not
