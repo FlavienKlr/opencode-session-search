@@ -48,11 +48,39 @@ faithful to beat — are in [`lib/RESULTS.md`](lib/RESULTS.md).
 
 ## Install
 
-Requires OpenCode 2.x (plugin API with `session.hook`) and Node 22+ with the
-built-in `node:sqlite` module (developed on Node 24).
+One command (OpenCode 2.x; needs `git` credentials for the private repo until
+it goes public):
 
-Copy files into your OpenCode config directory (`~/.config/opencode` on Linux,
-`%USERPROFILE%\.config\opencode` on Windows):
+```sh
+opencode plugin add github:FlavienKlr/opencode-session-search
+```
+
+That single install brings all three pieces: the `session_search` tool, the
+compaction memory-preservation hook, and the `session-recall` skill — the
+plugin injects the skill at startup (skipped if you already have a
+`session-recall` skill on disk, and best-effort if the runtime lacks the skill
+API). Verified end-to-end on OpenCode v2.4.4.
+
+The index lives at `~/.local/share/opencode/session-search/index.db` (XDG data
+dir). It rebuilds automatically when the source database advances; force a
+rebuild with:
+
+```sh
+node <plugin-dir>/lib/session-search-core.mjs rebuild --force
+```
+
+### Manual install (no plugin manager)
+
+Copy the package contents into your OpenCode config directory
+(`~/.config/opencode` on Linux, `%USERPROFILE%\.config\opencode` on Windows),
+keeping the layout — the plugin resolves `lib/` and `skill/` relative to
+itself:
+
+```
+<config>/plugins/session-search/   ← the whole package (or just plugin/ + lib/ + skill/)
+```
+
+or the flat layout:
 
 ```
 plugin/session-search.ts      →  <config>/plugins/session-search.ts
@@ -60,19 +88,10 @@ lib/session-search-core.mjs   →  <config>/lib/session-search-core.mjs
 skill/SKILL.md                →  <config>/skills/session-recall/SKILL.md
 ```
 
-The plugin imports `../lib/session-search-core.mjs`, so keep that relative
-layout. Restart OpenCode. Verify with:
+Restart OpenCode. Verify by asking the agent to search an old session, or:
 
 ```
-session_search tool: search for any term you know appears in an old session
-```
-
-The index lives at `~/.local/share/opencode/session-search/index.db` (XDG data
-dir). It rebuilds automatically when the source database advances; force a
-rebuild with:
-
-```sh
-node <config>/lib/session-search-core.mjs rebuild --force
+use the session_search tool to search for any term you know appears in an old session
 ```
 
 ### Kill switches
@@ -117,11 +136,13 @@ index, the hook text, or the skill.
 ## Layout
 
 ```
-lib/session-search-core.mjs       index rebuild + search (FTS5, windowing, orphan-message fallback); standalone CLI
-lib/session-search-eval.mjs       tier-2 retrieval eval + regression gate
-lib/session-search-golden.jsonl   golden questions over real sessions
-lib/eval-compaction.mjs           tier-1 compaction A/B harness (arms, fixtures, cost metrics)
-lib/RESULTS.md                    all eval results, fixture history, caveats
-plugin/session-search.ts          session_search tool + compaction hook + kill switch
-skill/SKILL.md                    session-recall skill
+package.json                   plugin package manifest (main → index.ts)
+index.ts                       package entry (re-exports the plugin)
+lib/session-search-core.mjs    index rebuild + search (FTS5, windowing, orphan-message fallback); standalone CLI
+lib/session-search-eval.mjs    tier-2 retrieval eval + regression gate
+lib/session-search-golden.jsonl golden questions over real sessions
+lib/eval-compaction.mjs        tier-1 compaction A/B harness (arms, fixtures, cost metrics)
+lib/RESULTS.md                 all eval results, fixture history, caveats
+plugin/session-search.ts       session_search tool + compaction hook + skill injection + kill switch
+skill/SKILL.md                 session-recall skill (injected by the plugin at startup)
 ```

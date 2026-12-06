@@ -1,0 +1,27 @@
+{
+  "name": "opencode-session-search",
+  "version": "0.1.0",
+  "description": "Searchable session memory for OpenCode: FTS5 sidecar index over the lossless session log, plus a compaction recovery hook",
+  "type": "module",
+  "main": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./core": "./lib/session-search-core.mjs"
+  },
+  "files": [
+    "index.ts",
+    "plugin",
+    "lib/session-search-core.mjs",
+    "skill"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "memory",
+    "session-search",
+    "compaction"
+  ],
+  "devDependencies": {
+    "@opencode/plugin": "^2.4.3"
+  }
+}

@@ -1,7 +1,8 @@
 import type { Plugin } from "@opencode/plugin"
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 import { search, rebuild } from "../lib/session-search-core.mjs"
 
 // Compaction kill switch: create this file to disable the memory-preservation
@@ -105,6 +106,28 @@ const plugin: Plugin = {
         },
       })
     })
+
+    // Best-effort skill injection: one plugin install brings the tool and its
+    // usage discipline. Skipped when a session-recall skill is already
+    // discovered on disk, or when the runtime lacks the skill API.
+    try {
+      const skillCtx: any = (ctx as any).skill ?? (ctx as any).skills
+      if (skillCtx?.transform) {
+        const skillPath = fileURLToPath(new URL("../skill/SKILL.md", import.meta.url))
+        const raw = readFileSync(skillPath, "utf8")
+        const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
+        const body = fm ? raw.slice(fm[0].length) : raw
+        const name = fm?.[1].match(/^name:\s*(.+)$/m)?.[1]?.trim() || "session-recall"
+        const description = fm?.[1].match(/^description:\s*(.+)$/m)?.[1]?.trim() || ""
+        await skillCtx.transform((editor: any) => {
+          if (editor.get?.(name)) return
+          editor.add({ id: name, name, description, path: skillPath, content: body })
+        })
+        console.log(`[session-search] skill injection attempted: ${name}`)
+      }
+    } catch (e) {
+      console.log(`[session-search] skill injection unavailable: ${e instanceof Error ? e.message : e}`)
+    }
   },
 }
 
