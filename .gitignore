@@ -1,0 +1,4 @@
+# Derived index and eval outputs — rebuildable, never source.
+# The source of truth is OpenCode's opencode.db (read-only).
+node_modules/
+*.log
