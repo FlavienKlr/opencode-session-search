@@ -2,3 +2,7 @@
 # The source of truth is OpenCode's opencode.db (read-only).
 node_modules/
 *.log
+
+# Golden set is machine-local: derived from your own session history, never
+# distributed. Regenerate with: node lib/session-search-eval.mjs make-golden
+lib/session-search-golden.jsonl

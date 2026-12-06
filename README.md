@@ -115,11 +115,15 @@ not reach. Output states the scope used.
 ## Evals
 
 ```sh
-node lib/session-search-eval.mjs                              # retrieval golden set; exit 1 below recall@5 0.80
+node lib/session-search-eval.mjs make-golden                  # once: build golden set from YOUR local history
+node lib/session-search-eval.mjs eval                         # score it; exit 1 below recall@5 0.80
 node lib/eval-compaction.mjs --arm both --compactions 2       # A/B harness (needs `opencode` on PATH)
 ```
 
-The retrieval eval is cheap and deterministic — wire it into CI as a
+The golden set is **machine-local and deliberately not distributed**: its
+queries are derived from your own session history, so it can never ship with
+the package. Until you generate one, `eval` exits 2 with instructions. Once
+generated, the eval is cheap and deterministic — wire it into CI as a
 regression gate. The A/B harness spends model calls; run it when touching the
 index, the hook text, or the skill.
 
@@ -139,8 +143,7 @@ index, the hook text, or the skill.
 package.json                   plugin package manifest (main → index.ts)
 index.ts                       package entry (re-exports the plugin)
 lib/session-search-core.mjs    index rebuild + search (FTS5, windowing, orphan-message fallback); standalone CLI
-lib/session-search-eval.mjs    tier-2 retrieval eval + regression gate
-lib/session-search-golden.jsonl golden questions over real sessions
+lib/session-search-eval.mjs    tier-2 retrieval eval + regression gate (+ make-golden)
 lib/eval-compaction.mjs        tier-1 compaction A/B harness (arms, fixtures, cost metrics)
 lib/RESULTS.md                 all eval results, fixture history, caveats
 plugin/session-search.ts       session_search tool + compaction hook + skill injection + kill switch

@@ -7,8 +7,10 @@ this directory (`session-search-eval.mjs`, `eval-compaction.mjs`) run against re
 
 ## Tier 2 — retrieval quality (golden set)
 
-`node lib/session-search-eval.mjs` — 13 golden questions over real historical
-sessions; scores whether the right session/chunk ranks at each cutoff.
+13 golden questions over real historical sessions; scores whether the right
+session/chunk ranks at each cutoff. The golden file is machine-local (queries
+derive from the owner's own session history) and is deliberately not
+distributed; regenerate with `node lib/session-search-eval.mjs make-golden`.
 
 | metric    | value |
 |-----------|-------|
@@ -95,7 +97,8 @@ framing, so the question stays answerable.
 ## Reproducing
 
 ```
-node lib/session-search-eval.mjs          # tier 2, exit 1 below recall@5 0.80
+node lib/session-search-eval.mjs make-golden   # once, machine-local
+node lib/session-search-eval.mjs eval          # tier 2, exit 1 below recall@5 0.80
 node lib/eval-compaction.mjs --arm both --compactions 2   # tier 1 (needs `opencode` on PATH)
 ```
 
