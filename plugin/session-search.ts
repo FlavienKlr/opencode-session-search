@@ -4,6 +4,7 @@ import { homedir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { search } from "../lib/session-search-core.mjs"
+import { detectPstack, adaptSkill } from "../lib/skill-adapt.mjs"
 
 // Compaction kill switch: create this file to disable the memory-preservation
 // hook without restarting the server (the A/B harness toggles it per run).
@@ -118,7 +119,7 @@ const plugin: Plugin = {
       const skillCtx: any = (ctx as any).skill ?? (ctx as any).skills
       if (skillCtx?.transform) {
         const skillPath = fileURLToPath(new URL("../skill/SKILL.md", import.meta.url))
-        const raw = readFileSync(skillPath, "utf8")
+        const raw = adaptSkill(readFileSync(skillPath, "utf8"), { pstack: detectPstack() })
         const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
         const body = fm ? raw.slice(fm[0].length) : raw
         const name = fm?.[1].match(/^name:\s*(.+)$/m)?.[1]?.trim() || "session-recall"
